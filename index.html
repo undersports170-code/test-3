@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест по КЛУБ-У (лёгкий уровень)</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #eef2f7;
+            margin: 0; padding: 20px; color: #222;
+        }
+        .container {
+            max-width: 900px; margin: 0 auto; background: #fff;
+            padding: 24px 30px; border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 { text-align: center; font-size: 22px; margin-bottom: 4px; }
+        .subtitle { text-align: center; color: #555; margin-bottom: 18px; font-size: 14px; }
+        .top-panel {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #f1f5fb; padding: 10px 16px; border-radius: 8px;
+            margin-bottom: 20px; font-weight: bold; font-size: 15px;
+            flex-wrap: wrap; gap: 10px;
+        }
+        .timer-box { color: #1a5bbf; }
+        .timer-box.warning { color: #d9534f; animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0.5; } }
+        .question {
+            margin-bottom: 20px; padding: 14px 16px;
+            border-left: 4px solid #2c7be5; background: #f8fafc; border-radius: 4px;
+        }
+        .question p.q-text { margin: 0 0 10px 0; font-weight: bold; }
+        .options label {
+            display: block; margin-bottom: 6px; cursor: pointer;
+            padding: 5px 8px; border-radius: 4px; transition: background 0.15s;
+        }
+        .options label:hover { background: #e9eef6; }
+        .options input[type="radio"], .options input[type="checkbox"] { margin-right: 8px; }
+        .order-input, .word-input {
+            padding: 6px 10px; border: 1px solid #bbb; border-radius: 4px;
+            font-size: 15px; width: 260px; margin-top: 6px;
+        }
+        .order-hint { font-size: 13px; color: #666; margin-top: 4px; }
+        .btn {
+            display: inline-block; background: #2c7be5; color: #fff;
+            border: none; padding: 12px 28px; font-size: 16px;
+            border-radius: 6px; cursor: pointer; margin-top: 10px;
+        }
+        .btn:hover { background: #1a5bbf; }
+        .result {
+            margin-top: 24px; padding: 18px; border-radius: 8px;
+            font-size: 17px; font-weight: bold; text-align: center;
+        }
+        .result.good { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .result.ok { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        .result.bad { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .result.info { background: #e2e3e5; color: #383d41; border: 1px solid #d6d8db; }
+        .criteria {
+            font-size: 14px; font-weight: normal; margin-top: 10px;
+            text-align: left; background: #fff; padding: 12px 16px;
+            border-radius: 6px; border: 1px solid #ddd; color: #333;
+        }
+        .blurred { filter: blur(8px); pointer-events: none; }
+        #overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); color: #fff; z-index: 9999;
+            justify-content: center; align-items: center; flex-direction: column;
+            text-align: center; padding: 20px;
+        }
+        #overlay h2 { font-size: 26px; margin-bottom: 10px; }
+        #overlay p { font-size: 18px; max-width: 600px; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div id="overlay">
+    <h2>Тест прерван</h2>
+    <p>Вы покинули страницу теста или попытались переключиться. Тест сброшен. Для прохождения обновите страницу.</p>
+</div>
+
+<div class="container" id="mainContainer">
+    <h1>Тест по руководству по эксплуатации КЛУБ-У</h1>
+    <div class="subtitle">Лёгкий уровень. Часть 1. Общие положения</div>
+
+    <div class="top-panel">
+        <div>Вопрос: <span id="qCounter">1</span> / 40</div>
+        <div class="timer-box" id="totalTimer">Общее время: 30:00</div>
+        <div class="timer-box" id="qTimer">Вопрос: 40 с</div>
+    </div>
+
+    <form id="quizForm" onsubmit="return false;">
+        <div id="questionsContainer"></div>
+        <button type="button" class="btn" id="submitBtn" onclick="submitTest()">Завершить тест</button>
+    </form>
+
+    <div id="result" class="result info" style="display:none;"></div>
+</div>
+
+<script>
+    // ====== ЛЁГКИЕ ВОПРОСЫ ======
+    const questions = [
+        // 1
+        { type: 'single', text: '1. Как называется устройство, о котором идёт речь в документе?',
+          options: ['КЛУБ-У', 'САУТ', 'ТСКБМ', 'АЛСН'], correct: 0 },
+        // 2
+        { type: 'single', text: '2. Как расшифровывается сокращение КЛУБ-У?',
+          options: ['Комплексное локомотивное устройство безопасности унифицированное',
+                    'Комплексная локомотивная универсальная безопасность',
+                    'Комплексное линейное устройство безопасности унифицированное',
+                    'Комплексное локомотивное устройство блокировки универсальное'], correct: 0 },
+        // 3
+        { type: 'single', text: '3. Какой номер имеет руководство по эксплуатации, представленное в документе?',
+          options: ['36991-00-00 РЭ', '36991-00-00 РЭ1', '36991-00-00 РЭ2', '36991-00-00 ТУ'], correct: 0 },
+        // 4
+        { type: 'single', text: '4. На основании каких технических условий изготавливается КЛУБ-У?',
+          options: ['ТУ32ЦШ3930-2006', 'ГОСТ 33435-2015', 'ОСТ 11073.062', 'ТУ6577005-001-62837180-11'], correct: 0 },
+        // 5
+        { type: 'single', text: '5. Что означает сокращение БИЛ?',
+          options: ['Блок индикации локомотивный', 'Блок измерения локомотивный',
+                    'Блок интерфейсов локомотивный', 'Блок индикации линейный'], correct: 0 },
+        // 6
+        { type: 'single', text: '6. Что означает сокращение БЭЛ-У?',
+          options: ['Блок электроники локомотивный унифицированный',
+                    'Блок электроники локомотивный унифицированный модернизированный',
+                    'Блок электрики локомотивный универсальный',
+                    'Блок электроники локомотивный модернизированный'], correct: 0 },
+        // 7
+        { type: 'single', text: '7. Что означает сокращение БЭЛ-УМ?',
+          options: ['Блок электроники локомотивный унифицированный модернизированный',
+                    'Блок электроники локомотивный унифицированный',
+                    'Блок электрики локомотивный универсальный',
+                    'Блок электроники локомотивный модернизированный'], correct: 0 },
+        // 8
+        { type: 'single', text: '8. Что означает сокращение БКР-У?',
+          options: ['Блок коммутации унифицированный', 'Блок контроля и регистрации унифицированный',
+                    'Блок коммутации и регулирования унифицированный', 'Блок контроля работоспособности унифицированный'], correct: 0 },
+        // 9
+        { type: 'single', text: '9. Что означает сокращение ДПС?',
+          options: ['Датчик угла поворота', 'Датчик пути и скорости', 'Диспетчер поездной станции', 'Датчик давления и скорости'], correct: 0 },
+        // 10
+        { type: 'single', text: '10. Что означает сокращение ТСКБМ?',
+          options: ['Телемеханическая система контроля бодрствования машиниста',
+                    'Техническая система контроля безопасности машиниста',
+                    'Телемеханическая система контроля безопасности движения',
+                    'Технологическая система контроля бодрствования машиниста'], correct: 0 },
+        // 11
+        { type: 'single', text: '11. Что означает сокращение САУТ?',
+          options: ['Система автоматического управления торможением поезда',
+                    'Система автоматического управления тягой',
+                    'Система автоматической установки торможения',
+                    'Система автоматического управления транспортом'], correct: 0 },
+        // 12
+        { type: 'single', text: '12. Что означает сокращение МВПС?',
+          options: ['Моторвагонный подвижной состав', 'Межведомственный подвижной состав',
+                    'Маневровый вспомогательный подвижной состав', 'Модернизированный вагонный подвижной состав'], correct: 0 },
+        // 13
+        { type: 'single', text: '13. Что означает сокращение ПТЭ?',
+          options: ['Правила технической эксплуатации железных дорог Российской Федерации',
+                    'Правила технического обслуживания электрооборудования',
+                    'Пункт технической эксплуатации', 'Периодическое техническое обслуживание'], correct: 0 },
+        // 14
+        { type: 'single', text: '14. Что означает сокращение АЛСН?',
+          options: ['Автоматическая локомотивная сигнализация непрерывного кода',
+                    'Многозначная локомотивная сигнализация непрерывного типа',
+                    'Автоматическая локомотивная сигнализация как самостоятельное средство',
+                    'Антенно-усилительное устройство спутниковой навигации'], correct: 0 },
+        // 15
+        { type: 'single', text: '15. Что означает сокращение АЛС-ЕН?',
+          options: ['Многозначная локомотивная сигнализация непрерывного типа с фазоразностной модуляцией',
+                    'Автоматическая локомотивная сигнализация непрерывного кода',
+                    'Автоматическая локомотивная сигнализация как самостоятельное средство',
+                    'Антенно-усилительное устройство спутниковой навигации'], correct: 0 },
+        // 16
+        { type: 'single', text: '16. Что означает сокращение РЭ?',
+          options: ['Руководство по эксплуатации', 'Ремонт и эксплуатация', 'Регламент эксплуатации', 'Рабочая эксплуатация'], correct: 0 },
+        // 17
+        { type: 'single', text: '17. Что означает сокращение ПТО?',
+          options: ['Пункт проведения технического обслуживания ТО2 локомотивов (МВПС)',
+                    'Пункт технического осмотра', 'Пункт технической эксплуатации', 'Периодическое техническое обслуживание'], correct: 0 },
+        // 18
+        { type: 'single', text: '18. Что означает сокращение КП КЛУБ-У?',
+          options: ['Контрольный пункт проверки локомотивов (МВПС), оборудованных устройствами КЛУБ-У',
+                    'Контрольный пункт локомотивного управления', 'Комплексный пункт контроля', 'Контрольный пункт КЛУБ-У'], correct: 0 },
+        // 19
+        { type: 'single', text: '19. Что означает сокращение ЭПК?',
+          options: ['Электропневматический клапан', 'Электронный путевой контроль', 'Электропневматический контроль', 'Электронный клапан'], correct: 0 },
+        // 20
+        { type: 'single', text: '20. Что означает сокращение БВД-У?',
+          options: ['Блок ввода данных и диагностики унифицированный',
+                    'Блок вывода данных унифицированный', 'Блок внешних данных унифицированный', 'Блок ввода и вывода данных унифицированный'], correct: 0 },
+        // 21 — несколько вариантов
+        { type: 'multiple', text: '21. Какие из перечисленных сокращений означают блоки индикации локомотивные? Выберите все правильные варианты.',
+          options: ['БИЛ', 'БИЛ-У', 'БИЛ-В', 'БЭЛ-У', 'БКР-У'],
+          correct: [0, 1, 2] },
+        // 22 — несколько вариантов
+        { type: 'multiple', text: '22. Какие из перечисленных сокращений относятся к датчикам? Выберите все правильные варианты.',
+          options: ['ДПС', 'ДПС-У', 'Л178', 'БИЛ-М', 'БКР-У'],
+          correct: [0, 1, 2] },
+        // 23 — несколько вариантов
+        { type: 'multiple', text: '23. Какие из перечисленных сокращений означают системы обеспечения безопасности? Выберите все правильные варианты.',
+          options: ['КЛУБ-У', 'САУТ', 'ТСКБМ', 'БИЛ', 'БКР-У'],
+          correct: [0, 1, 2] },
+        // 24 — несколько вариантов
+        { type: 'multiple', text: '24. Какие блоки конструктивно заменяет БЭЛ-УМ? Выберите все правильные варианты.',
+          options: ['БЭЛ-У', 'БКР-У', 'БИЛ-У', 'БСИ'],
+          correct: [0, 1] },
+        // 25 — несколько вариантов
+        { type: 'multiple', text: '25. Какие утверждения о маркировке блоков с 11 пакетом ПО верны? Выберите все правильные варианты.',
+          options: ['Маркируются этикетками жёлтого цвета', 'Надпись на этикетке — «CAN 125»',
+                    'Скорость CAN-интерфейса — 125 кбит/с', 'Скорость CAN-интерфейса — 250 кбит/с'],
+          correct: [0, 1, 2] },
+        // 26 — последовательность (простая)
+        { type: 'order', text: '26. Расположите сокращения в алфавитном порядке: АЛСН, БИЛ, ДПС, КЛУБ-У, МВПС. Впишите через запятую.',
+          hint: 'Например: АЛСН, БИЛ, ДПС, КЛУБ-У, МВПС',
+          correctOrder: ['АЛСН', 'БИЛ', 'ДПС', 'КЛУБ-У', 'МВПС'] },
+        // 27 — последовательность (простая)
+        { type: 'order', text: '27. Расположите сокращения в порядке их расшифровки: БИЛ, БЭЛ-У, БКР-У, ДПС. Впишите через запятую.',
+          hint: 'Например: БИЛ, БЭЛ-У, БКР-У, ДПС',
+          correctOrder: ['БИЛ', 'БЭЛ-У', 'БКР-У', 'ДПС'] },
+        // 28 — последовательность (простая)
+        { type: 'order', text: '28. Расположите виды поверки измерительных каналов в порядке, указанном в п. 1.10: первичная, периодическая, внеочередная. Впишите номера через запятую.',
+          hint: '1 — первичная, 2 — периодическая, 3 — внеочередная',
+          correctOrder: ['1', '2', '3'] },
+        // 29 — вписать слово
+        { type: 'word', text: '29. Впишите пропущенное слово: «Интервал между поверками измерительных каналов КЛУБ-У – ___ года».',
+          correct: ['3', 'три'] },
+        // 30 — вписать слово
+        { type: 'word', text: '30. Впишите пропущенное слово: «Блоки, запрограммированные 11 пакетом ПО или выше, маркируются этикетками ___ цвета».',
+          correct: ['жёлтого', 'желтого', 'жёлтый', 'желтый'] },
+        // 31 — вписать слово
+        { type: 'word', text: '31. Впишите пропущенное слово: «Скорость работы CAN-интерфейса данных блоков ___ кбит/с».',
+          correct: ['125'] },
+        // 32 — вписать слово
+        { type: 'word', text: '32. Впишите пропущенное слово: «БВД-У 36991-600-00 должен быть установлен в режим "СИСТ.:___"».',
+          correct: ['КЛУБ-У125', 'КЛУБ-У 125', 'КЛУБ-У-125'] },
+        // 33 — вписать слово
+        { type: 'word', text: '33. Впишите пропущенное слово: «БЭЛ-УМ конструктивно заменяет собой блоки БЭЛ-У и ___».',
+          correct: ['БКР-У', 'БКР-У-1М', 'БКР-У-2М'] },
+        // 34 — вписать слово
+        { type: 'word', text: '34. Впишите пропущенное слово: «Сокращение МВПС означает ___ подвижной состав».',
+          correct: ['моторвагонный'] },
+        // 35 — вписать слово
+        { type: 'word', text: '35. Впишите пропущенное слово: «Сокращение ТСКБМ означает телемеханическая система контроля ___ машиниста».',
+          correct: ['бодрствования'] },
+        // 36 — вписать слово
+        { type: 'word', text: '36. Впишите пропущенное слово: «Сокращение САУТ означает система автоматического управления ___ поезда».',
+          correct: ['торможением'] },
+        // 37 — вписать слово
+        { type: 'word', text: '37. Впишите пропущенное слово: «Сокращение ПТЭ означает Правила технической ___ железных дорог Российской Федерации».',
+          correct: ['эксплуатации'] },
+        // 38 — вписать слово
+        { type: 'word', text: '38. Впишите пропущенное слово: «Сокращение АЛС-ЕН означает многозначная локомотивная сигнализация непрерывного типа с ___ модуляцией».',
+          correct: ['фазоразностной', 'фазо-разностной'] },
+        // 39 — вписать слово
+        { type: 'word', text: '39. Впишите пропущенное слово: «Сокращение БИЛ означает блок ___ локомотивный».',
+          correct: ['индикации'] },
+        // 40 — вписать слово
+        { type: 'word', text: '40. Впишите пропущенное слово: «Сокращение ДПС означает датчик угла ___».',
+          correct: ['поворота'] }
+    ];
+
+    // ====== СОСТОЯНИЕ ======
+    let currentQuestionIndex = 0;
+    let savedAnswers = new Array(40).fill(null);
+    let totalTimeLeft = 30 * 60;
+    let questionTimeLeft = 40;
+    let totalTimerInterval = null;
+    let qTimerInterval = null;
+    let testActive = false;
+    let testSubmitted = false;
+
+    // ====== DOM ======
+    const container = document.getElementById('mainContainer');
+    const overlay = document.getElementById('overlay');
+    const qContainer = document.getElementById('questionsContainer');
+    const qCounter = document.getElementById('qCounter');
+    const totalTimerEl = document.getElementById('totalTimer');
+    const qTimerEl = document.getElementById('qTimer');
+    const resultDiv = document.getElementById('result');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // ====== РЕНДЕР ОДНОГО ВОПРОСА ======
+    function renderSingleQuestion(index) {
+        const q = questions[index];
+        let html = `<div class="question" data-q="${index}">`;
+        html += `<p class="q-text">${q.text}</p>`;
+
+        if (q.type === 'single') {
+            html += '<div class="options">';
+            q.options.forEach((opt, i) => {
+                const checked = savedAnswers[index] === i ? ' checked' : '';
+                html += `<label><input type="radio" name="q${index}" value="${i}"${checked} onchange="saveAnswerSingle(${index}, this.value, 'single')"> ${opt}</label>`;
+            });
+            html += '</div>';
+        } else if (q.type === 'multiple') {
+            html += '<div class="options">';
+            const saved = savedAnswers[index] || [];
+            q.options.forEach((opt, i) => {
+                const checked = saved.includes(i) ? ' checked' : '';
+                html += `<label><input type="checkbox" name="q${index}" value="${i}"${checked} onchange="saveAnswerSingle(${index}, this.value, 'multiple')"> ${opt}</label>`;
+            });
+            html += '</div>';
+            html += '<div class="order-hint">Выберите все правильные варианты.</div>';
+        } else if (q.type === 'order') {
+            const saved = savedAnswers[index] || '';
+            html += `<input type="text" class="order-input" id="orderInput${index}" value="${saved}" placeholder="Введите последовательность" onchange="saveAnswerSingle(${index}, this.value, 'order')">`;
+            if (q.hint) html += `<div class="order-hint">${q.hint}</div>`;
+        } else if (q.type === 'word') {
+            const saved = savedAnswers[index] || '';
+            html += `<input type="text" class="word-input" id="wordInput${index}" value="${saved}" placeholder="Введите слово" onchange="saveAnswerSingle(${index}, this.value, 'word')">`;
+        }
+
+        html += '</div>';
+
+        if (index < questions.length - 1) {
+            html += `<button type="button" class="btn" onclick="nextQuestion()">Далее</button>`;
+        } else {
+            html += `<button type="button" class="btn" onclick="submitTest()">Завершить тест</button>`;
+        }
+
+        qContainer.innerHTML = html;
+        qCounter.textContent = index + 1;
+        resetQuestionTimer();
+    }
+
+    function saveAnswerSingle(index, value, type) {
+        if (type === 'single') {
+            savedAnswers[index] = parseInt(value);
+        } else if (type === 'multiple') {
+            const v = parseInt(value);
+            const arr = savedAnswers[index] || [];
+            const pos = arr.indexOf(v);
+            if (pos === -1) arr.push(v); else arr.splice(pos, 1);
+            savedAnswers[index] = arr.sort((a,b) => a-b);
+        } else if (type === 'order' || type === 'word') {
+            savedAnswers[index] = value;
+        }
+    }
+
+    function nextQuestion() {
+        if (currentQuestionIndex < questions.length - 1) {
+            currentQuestionIndex++;
+            renderSingleQuestion(currentQuestionIndex);
+        }
+    }
+
+    // ====== ТАЙМЕРЫ ======
+    function startTotalTimer() {
+        totalTimerInterval = setInterval(() => {
+            totalTimeLeft--;
+            const m = Math.floor(totalTimeLeft / 60);
+            const s = totalTimeLeft % 60;
+            totalTimerEl.textContent = `Общее время: ${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+            if (totalTimeLeft <= 60) totalTimerEl.classList.add('warning');
+            if (totalTimeLeft <= 0) {
+                clearInterval(totalTimerInterval);
+                clearInterval(qTimerInterval);
+                submitTest();
+            }
+        }, 1000);
+    }
+
+    function resetQuestionTimer() {
+        if (qTimerInterval) clearInterval(qTimerInterval);
+        questionTimeLeft = 40;
+        qTimerEl.textContent = `Вопрос: 40 с`;
+        qTimerEl.classList.remove('warning');
+        qTimerInterval = setInterval(() => {
+            questionTimeLeft--;
+            qTimerEl.textContent = `Вопрос: ${questionTimeLeft} с`;
+            if (questionTimeLeft <= 10) qTimerEl.classList.add('warning');
+            if (questionTimeLeft <= 0) {
+                clearInterval(qTimerInterval);
+                if (currentQuestionIndex < questions.length - 1) {
+                    currentQuestionIndex++;
+                    renderSingleQuestion(currentQuestionIndex);
+                } else {
+                    submitTest();
+                }
+            }
+        }, 1000);
+    }
+
+    // ====== ПРОВЕРКА ======
+    function submitTest() {
+        if (testSubmitted) return;
+        testSubmitted = true;
+        testActive = false;
+        clearInterval(totalTimerInterval);
+        clearInterval(qTimerInterval);
+
+        let score = 0;
+        const total = questions.length;
+
+        for (let i = 0; i < total; i++) {
+            const q = questions[i];
+            const ans = savedAnswers[i];
+            if (q.type === 'single') {
+                if (ans === q.correct) score++;
+            } else if (q.type === 'multiple') {
+                if (!ans || !Array.isArray(ans)) continue;
+                const correctArr = q.correct.slice().sort((a,b)=>a-b);
+                const userArr = ans.slice().sort((a,b)=>a-b);
+                if (correctArr.length === userArr.length && correctArr.every((v, idx) => v === userArr[idx])) score++;
+            } else if (q.type === 'order') {
+                if (!ans) continue;
+                const userOrder = ans.split(',').map(s => s.trim()).filter(s => s !== '');
+                const correctOrder = q.correctOrder;
+                if (userOrder.length === correctOrder.length && userOrder.every((v, idx) => v.toLowerCase() === correctOrder[idx].toLowerCase())) score++;
+            } else if (q.type === 'word') {
+                if (!ans) continue;
+                const userWord = ans.trim().toLowerCase();
+                const correctWords = q.correct.map(w => w.toLowerCase());
+                if (correctWords.includes(userWord)) score++;
+            }
+        }
+
+        const percent = Math.round((score / total) * 100);
+        let grade = '';
+        let gradeClass = '';
+        if (percent >= 90) { grade = '5 (отлично)'; gradeClass = 'good'; }
+        else if (percent >= 75) { grade = '4 (хорошо)'; gradeClass = 'good'; }
+        else if (percent >= 60) { grade = '3 (удовлетворительно)'; gradeClass = 'ok'; }
+        else { grade = '2 (неудовлетворительно)'; gradeClass = 'bad'; }
+
+        let html = `<div>Правильных ответов: <b>${score}</b> из <b>${total}</b> (${percent}%)</div>`;
+        html += `<div style="font-size:22px; margin-top:10px;">Оценка: <b>${grade}</b></div>`;
+        html += `<div class="criteria">
+            <b>Критерии оценки:</b><br>
+            «5» (отлично) — 90–100% правильных ответов (36–40 баллов)<br>
+            «4» (хорошо) — 75–89% (30–35 баллов)<br>
+            «3» (удовлетворительно) — 60–74% (24–29 баллов)<br>
+            «2» (неудовлетворительно) — менее 60% (0–23 балла)
+        </div>`;
+
+        resultDiv.innerHTML = html;
+        resultDiv.className = 'result ' + gradeClass;
+        resultDiv.style.display = 'block';
+        qContainer.innerHTML = '';
+        submitBtn.style.display = 'none';
+        qCounter.textContent = '—';
+        qTimerEl.textContent = '';
+        totalTimerEl.textContent = '';
+    }
+
+    // ====== ЗАЩИТА ======
+    function abortTest() {
+        if (testSubmitted) return;
+        testSubmitted = true;
+        testActive = false;
+        clearInterval(totalTimerInterval);
+        clearInterval(qTimerInterval);
+        overlay.style.display = 'flex';
+        container.classList.add('blurred');
+        savedAnswers = new Array(40).fill(null);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden && !testSubmitted && testActive) abortTest();
+    });
+
+    window.addEventListener('blur', () => {
+        if (!testSubmitted && testActive) {
+            setTimeout(() => {
+                if (document.hidden && !testSubmitted && testActive) abortTest();
+            }, 300);
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (testActive && !testSubmitted) {
+            if (
+                e.key === 'F5' ||
+                (e.ctrlKey && ['r','w','t','n','j','u','s','p'].includes(e.key.toLowerCase())) ||
+                (e.altKey && e.key === 'Tab') ||
+                e.key === 'F12' ||
+                (e.ctrlKey && e.shiftKey && ['i','j','c'].includes(e.key.toLowerCase()))
+            ) {
+                e.preventDefault();
+                return false;
+            }
+        }
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+        if (testActive && !testSubmitted) {
+            e.preventDefault();
+            e.returnValue = 'Тест будет сброшен. Вы уверены?';
+            return e.returnValue;
+        }
+    });
+
+    // ====== СТАРТ ======
+    function startTest() {
+        testActive = true;
+        testSubmitted = false;
+        currentQuestionIndex = 0;
+        savedAnswers = new Array(40).fill(null);
+        totalTimeLeft = 30 * 60;
+        questionTimeLeft = 40;
+        overlay.style.display = 'none';
+        container.classList.remove('blurred');
+        resultDiv.style.display = 'none';
+        submitBtn.style.display = 'inline-block';
+        qContainer.innerHTML = '';
+        startTotalTimer();
+        renderSingleQuestion(0);
+    }
+
+    // Инициализация
+    qContainer.innerHTML = `
+        <div style="text-align:center; padding:30px 0;">
+            <p style="font-size:18px; margin-bottom:20px;">Внимание! Тест нельзя прерывать. При переключении окна или вкладки тест сбросится.</p>
+            <button type="button" class="btn" onclick="startTest()">Начать тест</button>
+        </div>
+    `;
+    submitBtn.style.display = 'none';
+    totalTimerEl.textContent = 'Общее время: 30:00';
+    qTimerEl.textContent = 'Вопрос: —';
+</script>
+</body>
+</html>
